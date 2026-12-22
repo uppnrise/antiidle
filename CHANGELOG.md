@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.2] - 2026-12-22
+
+### Security
+- Upgrade Jackson to 3.3.1 and patch Guava, Objenesis and ASM in analysis/test tooling.
+- Authenticated Snyk scan reports zero vulnerabilities.
+
 ## [2.2.1] - 2026-10-29
 
 ### Security

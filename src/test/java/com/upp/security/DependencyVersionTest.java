@@ -13,7 +13,7 @@ class DependencyVersionTest {
 
     @Test
     void usesPatchedJacksonDatabindVersion() {
-        assertEquals("3.2.4", ObjectMapper.class.getPackage().getImplementationVersion());
+        assertEquals("3.3.1", ObjectMapper.class.getPackage().getImplementationVersion());
     }
 
     @Test

@@ -8,7 +8,7 @@ plugins {
 }
 
 group = 'com.upp'
-version = '2.2.1'
+version = '2.2.2'
 description = 'A Java application for preventing idle time'
 
 java {
@@ -37,8 +37,8 @@ dependencies {
     // NOTE: Jackson 3.x uses the new 'tools.jackson' groupId/package (com.fasterxml.jackson.* is
     // Jackson 2.x). jackson-annotations stays on the com.fasterxml.jackson.core groupId and is
     // pulled in transitively by jackson-databind.
-    implementation 'tools.jackson.core:jackson-databind:3.2.4'
-    implementation 'tools.jackson.dataformat:jackson-dataformat-yaml:3.2.4'
+    implementation 'tools.jackson.core:jackson-databind:3.3.1'
+    implementation 'tools.jackson.dataformat:jackson-dataformat-yaml:3.3.1'
     implementation 'org.slf4j:slf4j-api:2.0.19'
     implementation 'ch.qos.logback:logback-classic:1.6.5'
     
@@ -53,6 +53,13 @@ dependencies {
     testImplementation 'org.mockito:mockito-junit-jupiter:5.23.0'
     testImplementation 'org.awaitility:awaitility:4.3.0'
     
+    // Patched transitive dependencies for test and analysis tools.
+    constraints {
+        testImplementation 'org.objenesis:objenesis:3.6'
+        checkstyle 'com.google.guava:guava:33.8.0-jre'
+        jacocoAnt 'org.ow2.asm:asm:9.11.1'
+    }
+
     // SpotBugs annotations
     compileOnly 'com.github.spotbugs:spotbugs-annotations:4.10.4'
 }
