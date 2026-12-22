@@ -1,9 +1,9 @@
-# GitHub Release Creation Script for AntiIdle v2.0.0
+# GitHub Release Creation Script for AntiIdle v2.2.2
 # This script creates a GitHub release with all build artifacts
 
-$version = "2.0.0"
+$version = "2.2.2"
 $tag = "v$version"
-$title = "AntiIdle v$version - Modern UI & Internationalization"
+$title = "AntiIdle v$version - Dependency Security Updates"
 
 Write-Host "Creating GitHub Release: $tag" -ForegroundColor Green
 Write-Host "Title: $title" -ForegroundColor Cyan
