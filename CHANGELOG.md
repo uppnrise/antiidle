@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-25
+
 ### Changed
 - Upgraded Gradle wrapper 9.8.0 → 9.9.4
 - Dependency updates: Logback 1.6.5 → 1.6.10, FlatLaf + IntelliJ themes 3.7.2 → 3.8, Mockito 5.23.0 → 5.25.0, Awaitility 4.3.0 → 4.4.1, SpotBugs annotations 4.10.4 → 4.10.5

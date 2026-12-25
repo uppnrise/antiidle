@@ -72,7 +72,7 @@ goto exitWithErrorLevel
 :execute
 @rem Setup the command line
 
-set CLASSPATH=%APP_HOME%\lib\jackson-core-3.3.1.jar;%APP_HOME%\lib\jackson-dataformat-yaml-3.3.1.jar;%APP_HOME%\lib\jackson-databind-3.3.1.jar;%APP_HOME%\lib\logback-classic-1.6.10.jar;%APP_HOME%\lib\slf4j-api-2.0.19.jar;%APP_HOME%\lib\flatlaf-intellij-themes-3.8.jar;%APP_HOME%\lib\flatlaf-3.8.jar;%APP_HOME%\lib\jackson-annotations-2.23.jar;%APP_HOME%\lib\snakeyaml-engine-3.0.1.jar;%APP_HOME%\lib\logback-core-1.6.10.jar;%APP_HOME%\lib\antiidle-2.2.2.jar
+set CLASSPATH=%APP_HOME%\lib\jackson-core-3.3.1.jar;%APP_HOME%\lib\jackson-dataformat-yaml-3.3.1.jar;%APP_HOME%\lib\jackson-databind-3.3.1.jar;%APP_HOME%\lib\logback-classic-1.6.10.jar;%APP_HOME%\lib\slf4j-api-2.0.19.jar;%APP_HOME%\lib\flatlaf-intellij-themes-3.8.jar;%APP_HOME%\lib\flatlaf-3.8.jar;%APP_HOME%\lib\jackson-annotations-2.23.jar;%APP_HOME%\lib\snakeyaml-engine-3.0.1.jar;%APP_HOME%\lib\logback-core-1.6.10.jar;%APP_HOME%\lib\antiidle-2.3.0.jar
 
 
 @rem Execute antiidle

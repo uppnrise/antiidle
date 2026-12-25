@@ -3,7 +3,7 @@
 [![Java](https://img.shields.io/badge/Java-21+-orange.svg)](https://www.oracle.com/java/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.md)
 [![Build](https://img.shields.io/badge/Build-Gradle-green.svg)](https://gradle.org/)
-[![Version](https://img.shields.io/badge/Version-2.2.2-blue.svg)](https://github.com/uppnrise/antiidle/releases)
+[![Version](https://img.shields.io/badge/Version-2.3.0-blue.svg)](https://github.com/uppnrise/antiidle/releases)
 
 The **AntiIdle** project is a modern, lightweight Java application that simulates user activity to prevent system idle sleep. It features an elegant graphical user interface (GUI) with modern FlatLaf theming, comprehensive internationalization support (English & German), and intuitive controls for managing the idle prevention service.
 
@@ -67,10 +67,10 @@ The result is written to `build/jpackage/installer/`. The installer icons live i
 
 3. **Run the application:**
    ```bash
-   java -jar build/libs/antiidle-2.2.2-all.jar
+   java -jar build/libs/antiidle-2.3.0-all.jar
    ```
    
-   **Note**: Use the `-all.jar` file which includes all dependencies. The regular `antiidle-2.2.2.jar` file does not include dependencies and will fail with `NoClassDefFoundError`.
+   **Note**: Use the `-all.jar` file which includes all dependencies. The regular `antiidle-2.3.0.jar` file does not include dependencies and will fail with `NoClassDefFoundError`.
 
 ### Method 2: Using Application Scripts
 
@@ -243,7 +243,7 @@ To add support for a new language:
 Example:
 ```properties
 # messages_fr.properties
-app.title=AntiIdle v2.2.2
+app.title=AntiIdle v2.3.0
 button.start=▶ Démarrer
 button.stop=⏹ Arrêter
 status.running=▶ Prévention d'inactivité en cours
@@ -323,8 +323,8 @@ Contributions are welcome! Please feel free to submit a Pull Request. For major 
 - Verify the language properties files exist in resources
 
 **NoClassDefFoundError when running JAR:**
-- Use the fat JAR with all dependencies: `java -jar build/libs/antiidle-2.2.2-all.jar`
-- The regular `antiidle-2.2.2.jar` file does not include dependencies
+- Use the fat JAR with all dependencies: `java -jar build/libs/antiidle-2.3.0-all.jar`
+- The regular `antiidle-2.3.0.jar` file does not include dependencies
 - Ensure you have Java 21 or higher installed: `java -version`
 
 **Mouse movements not working:**
@@ -357,14 +357,17 @@ This application is intended for legitimate use cases such as:
 
 Please use responsibly and in accordance with your organization's policies.
 
-## 📦 What's New in v2.2.2
+## 📦 What's New in v2.3.0
 
 ### Highlights
-- 🔒 **Security Updates**: Jackson 3.3.1, plus patched transitive dependencies in the test and analysis tooling
-- 📦 **Native Installers**: `.exe`, `.dmg` and `.deb` installers that bundle their own Java runtime (see [Method 0](#method-0-native-installer-no-java-required))
-- ⬆️ **Tooling Refresh**: Gradle 9.9, Checkstyle 14.5, SpotBugs plugin 6.5, up-to-date CI actions
+- 🖥️ **System tray**: minimize to the tray, start minimized, tray menu and notifications (Windows/macOS)
+- ⚡ **Instant settings**: language, theme and tray changes apply immediately, no restart needed
+- 🎨 **App icon** for the window, taskbar/Dock, tray and the native installers
+- 🛡️ **More robust configuration**: out-of-range values are clamped, multi-monitor window positions work, settings that were never implemented were removed
+- ⬆️ **Tooling refresh**: Gradle 9.9, Logback 1.6.10, FlatLaf 3.8, pinned GitHub Actions
 
 ### Compatibility
-- No breaking changes for end users — configuration file format remains fully compatible
+- With the default `minimize_to_tray: true`, minimizing now hides the window in the system tray on Windows and macOS; restore it from the tray icon or disable the option in the settings
+- Existing configuration files keep working
 
 For complete changelog, see [CHANGELOG.md](CHANGELOG.md)
