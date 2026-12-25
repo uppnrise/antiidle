@@ -67,6 +67,13 @@ class AntiIdleGUITest {
     }
 
     @Test
+    void testHidingInTrayIsOnlySafeOutsideLinux() {
+        assertTrue(AntiIdleGUI.isHidingInTraySafe("Windows 11"));
+        assertTrue(AntiIdleGUI.isHidingInTraySafe("Mac OS X"));
+        assertFalse(AntiIdleGUI.isHidingInTraySafe("Linux"));
+    }
+
+    @Test
     void testWindowOnPrimaryScreenIsVisible() {
         Rectangle screen = new Rectangle(0, 0, 1920, 1080);
 

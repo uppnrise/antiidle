@@ -145,7 +145,7 @@ gui:
   language: "en"                    # Interface language (en/de)
   theme: "system"                   # UI theme (system/light/dark)
   dark_mode: false                  # Legacy dark mode setting
-  minimize_to_tray: true            # Minimizing hides the window in the system tray (if supported)
+  minimize_to_tray: true            # Minimizing hides the window in the system tray (Windows/macOS only)
   start_minimized: false            # Start hidden in the tray (or minimized without a tray)
   show_notifications: true          # Tray notification when idle prevention starts/stops
   window_position_x: -1             # Saved window X position (-1 and -1 = centered)
@@ -278,9 +278,9 @@ Ensure your user has access to input devices (usually automatic).
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
-- **Scope:** The Windows installer (`AntiIdle-<version>.exe`) attached to each [GitHub release](https://github.com/uppnrise/antiidle/releases). Third-party libraries bundled in the installer are not re-signed.
+- **Scope:** The Windows installer (`AntiIdle-<version>.exe`) attached to each [GitHub release](https://github.com/uppnrise/antiidle/releases) will be signed. Third-party libraries bundled in the installer are not re-signed.
 - **Status:** The application to the SignPath Foundation program is pending. Releases stay unsigned until it is approved, and this note is removed once signing is active. Until then, Windows SmartScreen may warn on first launch and the macOS build asks for a manual confirmation (right-click → Open).
-- **Build:** Installers are built from the public source in this repository by GitHub Actions ([`installers.yml`](.github/workflows/installers.yml)); only artifacts produced by that workflow are submitted for signing.
+- **Build:** Installers are built from the public source in this repository by GitHub Actions ([`installers.yml`](.github/workflows/installers.yml)); only artifacts produced by that workflow will be submitted for signing.
 - **Team roles:** Author, reviewer and approver: Burhanettin Nacar ([@uppnrise](https://github.com/uppnrise)). Every signing request is approved manually, and changes from other contributors are reviewed before they are merged.
 - **Security:** All members of the signing team use multi-factor authentication for GitHub and SignPath.
 - **Verify a download:** Right-click the `.exe` → *Properties* → *Digital Signatures* once signing is active.

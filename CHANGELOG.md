@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Language, theme and tray changes are applied immediately; no restart is required
+- Behavior change: with the default `minimize_to_tray: true`, minimizing the window now hides it in the system tray (it previously only minimized to the taskbar/Dock). Use the tray icon to restore it, or disable the option in the settings. On Linux the window is never hidden because many desktops do not display tray icons.
+- `DependencyVersionTest` now checks minimum versions instead of exact ones, so dependency update PRs no longer fail it
 - GUI is created on the Swing event dispatch thread
 - JaCoCo coverage gate now measures the non-Swing classes (minimum 65%, currently ~72%) instead of 25% over everything; `AntiIdleGUI` and `SettingsDialog` need a display and are excluded
 - Default log level is `INFO` (override with `ANTIIDLE_LOG_LEVEL`)

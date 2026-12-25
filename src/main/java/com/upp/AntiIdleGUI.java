@@ -41,6 +41,7 @@ import java.awt.Rectangle;
 import java.awt.Taskbar;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.Locale;
 
 /**
  * Main GUI application for AntiIdle.
@@ -174,7 +175,7 @@ public class AntiIdleGUI {
 
             @Override
             public void windowIconified(WindowEvent e) {
-                if (tray != null && tray.isInstalled()) {
+                if (canHideInTray()) {
                     frame.setVisible(false);
                 }
             }
@@ -271,7 +272,7 @@ public class AntiIdleGUI {
     
     private void showInitially() {
         boolean startMinimized = configManager.getConfig().getGui().isStartMinimized();
-        if (startMinimized && tray != null && tray.isInstalled()) {
+        if (startMinimized && canHideInTray()) {
             // Stay hidden in the tray. Realize the window without showing it so
             // the JVM keeps running and the window can be restored later.
             frame.pack();
@@ -283,6 +284,25 @@ public class AntiIdleGUI {
             frame.setExtendedState(Frame.ICONIFIED);
         }
         frame.setVisible(true);
+    }
+    
+    /**
+     * Checks whether the window may be hidden because a tray icon can bring it back.
+     * On Linux the tray is skipped: many desktops (e.g. GNOME) report tray support but
+     * do not show the icon, which would leave a hidden window with no way to restore it.
+     */
+    private boolean canHideInTray() {
+        return tray != null && tray.isInstalled() && isHidingInTraySafe(System.getProperty("os.name", ""));
+    }
+    
+    /**
+     * Checks whether hiding the window in the tray is reliable on the given operating system.
+     *
+     * @param osName the value of the {@code os.name} system property
+     * @return false on Linux, true elsewhere
+     */
+    static boolean isHidingInTraySafe(String osName) {
+        return !osName.toLowerCase(Locale.ROOT).contains("linux");
     }
     
     private void installTray() {
@@ -302,10 +322,10 @@ public class AntiIdleGUI {
     }
     
     private void showWindow() {
+        frame.setExtendedState(frame.getExtendedState() & ~Frame.ICONIFIED);
         if (!frame.isVisible()) {
             frame.setVisible(true);
         }
-        frame.setExtendedState(frame.getExtendedState() & ~Frame.ICONIFIED);
         frame.toFront();
         frame.requestFocus();
     }
