@@ -4,9 +4,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
+import java.awt.Rectangle;
+
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Integration tests for AntiIdleGUI.
@@ -61,5 +64,30 @@ class AntiIdleGUITest {
         
         assertEquals("false", System.getProperty("java.awt.headless"));
         assertEquals("false", System.getProperty("apple.awt.UIElement"));
+    }
+
+    @Test
+    void testWindowOnPrimaryScreenIsVisible() {
+        Rectangle screen = new Rectangle(0, 0, 1920, 1080);
+
+        assertTrue(AntiIdleGUI.isVisibleOnScreens(new Rectangle(0, 0, 650, 320), screen));
+        assertTrue(AntiIdleGUI.isVisibleOnScreens(new Rectangle(500, 400, 650, 320), screen));
+    }
+
+    @Test
+    void testWindowOnSecondaryMonitorWithNegativeCoordinatesIsVisible() {
+        Rectangle primary = new Rectangle(0, 0, 1920, 1080);
+        Rectangle left = new Rectangle(-1920, 0, 1920, 1080);
+
+        assertTrue(AntiIdleGUI.isVisibleOnScreens(new Rectangle(-1500, 100, 650, 320), primary, left));
+    }
+
+    @Test
+    void testWindowOffScreenIsNotVisible() {
+        Rectangle screen = new Rectangle(0, 0, 1920, 1080);
+
+        assertFalse(AntiIdleGUI.isVisibleOnScreens(new Rectangle(3000, 100, 650, 320), screen));
+        assertFalse(AntiIdleGUI.isVisibleOnScreens(new Rectangle(-32000, -32000, 650, 320), screen));
+        assertFalse(AntiIdleGUI.isVisibleOnScreens(new Rectangle(1900, 1070, 650, 320), screen));
     }
 }

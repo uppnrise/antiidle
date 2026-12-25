@@ -3,7 +3,7 @@
 [![Java](https://img.shields.io/badge/Java-21+-orange.svg)](https://www.oracle.com/java/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.md)
 [![Build](https://img.shields.io/badge/Build-Gradle-green.svg)](https://gradle.org/)
-[![Version](https://img.shields.io/badge/Version-2.1.0-blue.svg)](https://github.com/uppnrise/antiidle/releases)
+[![Version](https://img.shields.io/badge/Version-2.2.2-blue.svg)](https://github.com/uppnrise/antiidle/releases)
 
 The **AntiIdle** project is a modern, lightweight Java application that simulates user activity to prevent system idle sleep. It features an elegant graphical user interface (GUI) with modern FlatLaf theming, comprehensive internationalization support (English & German), and intuitive controls for managing the idle prevention service.
 
@@ -28,7 +28,7 @@ The **AntiIdle** project is a modern, lightweight Java application that simulate
 - **Cross-Platform**: Works on Windows, macOS, and Linux systems with Java support
 - **Lightweight**: Minimal resource usage and system impact
 - **Persistent Configuration**: Saves your preferences and window position automatically
-- **Modern Architecture**: Built with latest Java 21, Jackson 3.2, SLF4J 2.0, and Logback 1.6
+- **Modern Architecture**: Built with latest Java 21, Jackson 3.3, SLF4J 2.0, and Logback 1.6
 - **Code Quality**: Passes Checkstyle, SpotBugs, and JaCoCo quality checks
 
 ## 📋 Requirements
@@ -50,7 +50,7 @@ To build an installer yourself (must be run on the target OS; the Windows `.exe`
 ./gradlew jpackage -PpackageType=msi    # other types: exe, msi, dmg, pkg, deb, rpm, app-image
 ```
 
-The result is written to `build/jpackage/installer/`. To use a custom icon, place `antiidle.ico` (Windows), `antiidle.icns` (macOS) or `antiidle.png` (Linux) in a `packaging/` directory.
+The result is written to `build/jpackage/installer/`. The installer icons live in `packaging/` (`antiidle.ico` for Windows, `antiidle.icns` for macOS, `antiidle.png` for Linux); replace them to use a custom icon. The window and tray icon is `src/main/resources/icons/antiidle.png`.
 
 ### Method 1: Using Pre-built JAR
 
@@ -67,10 +67,10 @@ The result is written to `build/jpackage/installer/`. To use a custom icon, plac
 
 3. **Run the application:**
    ```bash
-   java -jar build/libs/antiidle-2.1.0-all.jar
+   java -jar build/libs/antiidle-2.2.2-all.jar
    ```
    
-   **Note**: Use the `-all.jar` file which includes all dependencies. The regular `antiidle-2.1.0.jar` file does not include dependencies and will fail with `NoClassDefFoundError`.
+   **Note**: Use the `-all.jar` file which includes all dependencies. The regular `antiidle-2.2.2.jar` file does not include dependencies and will fail with `NoClassDefFoundError`.
 
 ### Method 2: Using Application Scripts
 
@@ -105,20 +105,20 @@ Access via **⚙ Settings** button or **File → Settings** menu:
 **GUI Settings Tab**:
 - **Language**: Choose between English and German
 - **Theme**: Select System Default, Light Mode, or Dark Mode
-- Configure system tray and notifications
+- **System tray**: minimize to the tray, start minimized and show notifications when idle prevention is started or stopped from the tray
 - Dark mode toggle (legacy option)
 
 **System Settings Tab**:
-- Auto-start configuration
-- System boot integration
-- Update checking preferences
+- Start idle prevention automatically when the application launches
+
+Language, theme and tray changes are applied immediately, no restart needed.
 
 #### Language Switching
 Switch languages anytime via **Language** menu:
 - 🇬🇧 **English** - Full English interface
 - 🇩🇪 **Deutsch** - Complete German translation
 
-The application will prompt you to restart for language changes to take full effect.
+The interface switches immediately, no restart needed.
 
 #### Theme Customization
 Choose your preferred theme:
@@ -145,22 +145,21 @@ gui:
   language: "en"                    # Interface language (en/de)
   theme: "system"                   # UI theme (system/light/dark)
   dark_mode: false                  # Legacy dark mode setting
-  minimize_to_tray: true            # Minimize to system tray
-  show_notifications: true          # Show system notifications
-  window_position_x: -1             # Saved window X position
+  minimize_to_tray: true            # Minimizing hides the window in the system tray (if supported)
+  start_minimized: false            # Start hidden in the tray (or minimized without a tray)
+  show_notifications: true          # Tray notification when idle prevention starts/stops
+  window_position_x: -1             # Saved window X position (-1 and -1 = centered)
   window_position_y: -1             # Saved window Y position
 
 system:
-  auto_start: false                 # Auto-start simulation on launch
-  start_on_boot: false              # Start with operating system
-  check_for_updates: true           # Check for application updates
-
-logging:
-  log_level: "INFO"                 # Logging level
-  log_to_file: true                 # Enable file logging
-  max_log_file_size_mb: 10         # Maximum log file size
-  keep_log_files: 5                # Number of log files to keep
+  auto_start: false                 # Start idle prevention when the application launches
 ```
+
+Values outside the supported ranges (interval 5-300 s, mouse distance 1-50 px, key press 10-1000 ms) are clamped, and unknown keys, such as settings removed in newer versions, are ignored.
+
+### Logging
+
+Logs are written to `~/.antiidle/logs/` (rolling, 10 MB per file, 100 MB total). The default level is `INFO`; set the `ANTIIDLE_LOG_LEVEL` environment variable (or `-DANTIIDLE_LOG_LEVEL=DEBUG`) for more detail.
 
 ## 🔧 Technical Details
 
@@ -186,9 +185,9 @@ The application follows a clean, modular architecture:
 - **`SettingsDialog`**: Comprehensive settings UI with tabbed interface
 
 **Key Technologies**:
-- **FlatLaf 3.5.4**: Modern Look and Feel for Swing applications
-- **Jackson 2.18.2**: YAML configuration parsing and serialization
-- **SLF4J 2.0.16 + Logback 1.5.15**: Professional logging framework
+- **FlatLaf 3.8**: Modern Look and Feel for Swing applications
+- **Jackson 3.3.1**: YAML configuration parsing and serialization
+- **SLF4J 2.0.19 + Logback 1.6.10**: Professional logging framework
 - **Java ResourceBundle**: Standard i18n support for translations
 - **Java AWT Robot**: Cross-platform input event simulation
 
@@ -244,7 +243,7 @@ To add support for a new language:
 Example:
 ```properties
 # messages_fr.properties
-app.title=AntiIdle v2.1.0
+app.title=AntiIdle v2.2.2
 button.start=▶ Démarrer
 button.stop=⏹ Arrêter
 status.running=▶ Prévention d'inactivité en cours
@@ -275,6 +274,23 @@ You may need to grant accessibility permissions:
 ### Linux
 Ensure your user has access to input devices (usually automatic).
 
+## 🔏 Code Signing Policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- **Scope:** The Windows installer (`AntiIdle-<version>.exe`) attached to each [GitHub release](https://github.com/uppnrise/antiidle/releases). Third-party libraries bundled in the installer are not re-signed.
+- **Status:** The application to the SignPath Foundation program is pending. Releases stay unsigned until it is approved, and this note is removed once signing is active. Until then, Windows SmartScreen may warn on first launch and the macOS build asks for a manual confirmation (right-click → Open).
+- **Build:** Installers are built from the public source in this repository by GitHub Actions ([`installers.yml`](.github/workflows/installers.yml)); only artifacts produced by that workflow are submitted for signing.
+- **Team roles:** Author, reviewer and approver: Burhanettin Nacar ([@uppnrise](https://github.com/uppnrise)). Every signing request is approved manually, and changes from other contributors are reviewed before they are merged.
+- **Security:** All members of the signing team use multi-factor authentication for GitHub and SignPath.
+- **Verify a download:** Right-click the `.exe` → *Properties* → *Digital Signatures* once signing is active.
+
+## 🔐 Privacy
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
+AntiIdle makes no network connections and collects no data. Settings and logs are stored only on your computer in `~/.antiidle/`. Uninstalling the application (or deleting that folder) removes them.
+
 ## 🤝 Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request. For major changes:
@@ -301,16 +317,14 @@ Contributions are welcome! Please feel free to submit a Pull Request. For major 
 - Ensure Java 21+ is installed: `java -version`
 
 **Theme not applying correctly:**
-- Restart the application after changing theme settings
 - Check that FlatLaf libraries are included in the JAR
 
 **Language not changing:**
-- Restart the application after changing language settings
 - Verify the language properties files exist in resources
 
 **NoClassDefFoundError when running JAR:**
-- Use the fat JAR with all dependencies: `java -jar build/libs/antiidle-2.1.0-all.jar`
-- The regular `antiidle-2.1.0.jar` file does not include dependencies
+- Use the fat JAR with all dependencies: `java -jar build/libs/antiidle-2.2.2-all.jar`
+- The regular `antiidle-2.2.2.jar` file does not include dependencies
 - Ensure you have Java 21 or higher installed: `java -version`
 
 **Mouse movements not working:**
@@ -343,16 +357,14 @@ This application is intended for legitimate use cases such as:
 
 Please use responsibly and in accordance with your organization's policies.
 
-## 📦 What's New in v2.1.0
+## 📦 What's New in v2.2.2
 
-### Technical Improvements
-- ⬆️ **Major Dependency Upgrades**: Jackson 2→3, JUnit 5→6, Checkstyle 10→14, plus all other libraries updated to their latest stable versions
-- 🧪 **Expanded Test Coverage**: New tests for exceptions, i18n, and activity simulation raised overall coverage from 18% to 28.1%
-- 🔍 **SpotBugs Engine Upgrade**: Updated to the latest SpotBugs plugin with newly-surfaced findings addressed
-- ✅ **Code Quality**: Passes all Checkstyle, SpotBugs, and test checks
+### Highlights
+- 🔒 **Security Updates**: Jackson 3.3.1, plus patched transitive dependencies in the test and analysis tooling
+- 📦 **Native Installers**: `.exe`, `.dmg` and `.deb` installers that bundle their own Java runtime (see [Method 0](#method-0-native-installer-no-java-required))
+- ⬆️ **Tooling Refresh**: Gradle 9.9, Checkstyle 14.5, SpotBugs plugin 6.5, up-to-date CI actions
 
 ### Compatibility
 - No breaking changes for end users — configuration file format remains fully compatible
-- All internal API migrations (e.g., Jackson 3) are contained within `ConfigurationManager`
 
 For complete changelog, see [CHANGELOG.md](CHANGELOG.md)

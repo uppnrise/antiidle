@@ -118,16 +118,15 @@ Enhancement suggestions are welcome! Please provide:
 We welcome contributions in these areas:
 
 ### High Priority
-- **System tray integration** - Minimize to system tray
+- **System tray polish** - Platform-specific tray behavior (GNOME/Wayland), tray icon states
 - **Configuration options** - Customizable intervals and behavior
 - **Better GUI** - Modern look and feel, better UX
-- **Logging system** - Track activity and debugging
+- **Activity log view** - Show recent activity inside the app
 
 ### Medium Priority
 - **Multiple activity modes** - Different simulation strategies
-- **Auto-start functionality** - Start with system boot
-- **Settings persistence** - Save user preferences
-- **Internationalization** - Multi-language support
+- **Start on system boot** - Register the app with the OS autostart (not implemented yet)
+- **More languages** - Add translations (English and German exist)
 
 ### Low Priority
 - **Dark mode theme** - Dark UI theme option

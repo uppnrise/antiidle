@@ -4,7 +4,7 @@ plugins {
     id 'distribution'
     id 'checkstyle'
     id 'jacoco'
-    id 'com.github.spotbugs' version '6.5.11'
+    id 'com.github.spotbugs' version '6.5.15'
 }
 
 group = 'com.upp'
@@ -23,8 +23,7 @@ application {
     mainClass = 'com.upp.AntiIdleGUI'
     applicationName = 'antiidle'
     applicationDefaultJvmArgs = [
-        '-Djava.awt.headless=false',
-        '-Dapple.awt.UIElement=true'
+        '-Djava.awt.headless=false'
     ]
 }
 
@@ -40,18 +39,18 @@ dependencies {
     implementation 'tools.jackson.core:jackson-databind:3.3.1'
     implementation 'tools.jackson.dataformat:jackson-dataformat-yaml:3.3.1'
     implementation 'org.slf4j:slf4j-api:2.0.19'
-    implementation 'ch.qos.logback:logback-classic:1.6.5'
+    implementation 'ch.qos.logback:logback-classic:1.6.10'
     
     // Modern UI - FlatLaf
-    implementation 'com.formdev:flatlaf:3.7.2'
-    implementation 'com.formdev:flatlaf-intellij-themes:3.7.2'
+    implementation 'com.formdev:flatlaf:3.8'
+    implementation 'com.formdev:flatlaf-intellij-themes:3.8'
     
     // Test dependencies
     testImplementation 'org.junit.jupiter:junit-jupiter:6.1.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:6.1.3'
-    testImplementation 'org.mockito:mockito-core:5.23.0'
-    testImplementation 'org.mockito:mockito-junit-jupiter:5.23.0'
-    testImplementation 'org.awaitility:awaitility:4.3.0'
+    testImplementation 'org.mockito:mockito-core:5.25.0'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.25.0'
+    testImplementation 'org.awaitility:awaitility:4.4.1'
     
     // Patched transitive dependencies for test and analysis tools.
     constraints {
@@ -61,7 +60,7 @@ dependencies {
     }
 
     // SpotBugs annotations
-    compileOnly 'com.github.spotbugs:spotbugs-annotations:4.10.4'
+    compileOnly 'com.github.spotbugs:spotbugs-annotations:4.10.5'
 }
 
 tasks.named('test') {
@@ -131,7 +130,7 @@ distributions {
 
 // Checkstyle configuration
 checkstyle {
-    toolVersion = '14.1.0'
+    toolVersion = '14.5.0'
     configFile = file('config/checkstyle/checkstyle.xml')
     ignoreFailures = false
     maxWarnings = 0
@@ -180,11 +179,21 @@ jacocoTestReport {
 }
 
 jacocoTestCoverageVerification {
+    // Swing windows/dialogs need a display and are not unit-tested; the gate covers the logic classes.
+    afterEvaluate {
+        classDirectories.setFrom(files(classDirectories.files.collect {
+            fileTree(dir: it, exclude: [
+                'com/upp/AntiIdleGUI*.class',
+                'com/upp/ui/SettingsDialog*.class'
+            ])
+        }))
+    }
+
     violationRules {
         rule {
             limit {
-                // Floor just below current instruction coverage (~28%); raise as tests grow
-                minimum = 0.25
+                // Floor just below current coverage of the non-Swing classes (~72%); raise as tests grow
+                minimum = 0.65
             }
         }
     }

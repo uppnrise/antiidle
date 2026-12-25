@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Upgraded Gradle wrapper 9.8.0 → 9.9.4
+- Dependency updates: Logback 1.6.5 → 1.6.10, FlatLaf + IntelliJ themes 3.7.2 → 3.8, Mockito 5.23.0 → 5.25.0, Awaitility 4.3.0 → 4.4.1, SpotBugs annotations 4.10.4 → 4.10.5
+- Build tooling updates: SpotBugs plugin 6.5.11 → 6.5.15, Checkstyle 14.1.0 → 14.5.0
+- CI workflows: updated `checkout` (v7), `setup-java` (v6), `upload-artifact` (v7), `download-artifact` (v8), `test-reporter` (v3), `codecov-action` (v7, `file` → `files`) and `action-gh-release` (v3)
+
+### Added
+- System tray support: minimize to tray, start minimized, tray menu (show/start/stop/exit) and notifications
+- "Start idle prevention on launch" (`system.auto_start`) is now honored and editable in the settings dialog
+- Application icon (window, taskbar/Dock, tray) and installer icons for Windows, macOS and Linux in `packaging/`
+- README sections "Code Signing Policy" and "Privacy" (prerequisite for the SignPath Foundation application)
+- `SECURITY.md` and Renovate digest pinning for GitHub Actions
+- Tests for settings clamping, legacy configuration files, window-position visibility, tray fallback and translation key parity
+
+### Changed
+- Language, theme and tray changes are applied immediately; no restart is required
+- GUI is created on the Swing event dispatch thread
+- JaCoCo coverage gate now measures the non-Swing classes (minimum 65%, currently ~72%) instead of 25% over everything; `AntiIdleGUI` and `SettingsDialog` need a display and are excluded
+- Default log level is `INFO` (override with `ANTIIDLE_LOG_LEVEL`)
+- GitHub Actions are pinned to commit SHAs; the CI `build` job no longer re-runs tests and quality checks
+- Removed the macOS `apple.awt.UIElement=true` JVM argument that contradicted `main()` and hid the Dock icon
+- `ActivityStats.getStartTime()` now reports when the current run started (0 when stopped)
+
+### Removed
+- Settings that were never implemented: `system.start_on_boot`, `system.check_for_updates` and the whole `logging` section. Existing configuration files containing them still load.
+- Unused translation keys, the version-specific `create-release.ps1` (release notes moved to `docs/release-notes/`)
+
+### Fixed
+- Out-of-range values in the configuration file (for example `interval_seconds: 0`) are clamped instead of causing a continuous activity loop
+- Window position restore ignored 0 and negative coordinates (multi-monitor) and could place the window off-screen
+- Hard-coded English dialog texts ("Settings saved", "Language changed", "pixels") are now localized
+- Stale version strings in the README and in the i18n `app.title` / About dialog messages (still showed 2.1.0)
+
 ## [2.2.2] - 2026-12-22
 
 ### Security

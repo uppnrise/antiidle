@@ -18,6 +18,6 @@ class DependencyVersionTest {
 
     @Test
     void usesPatchedLogbackVersion() {
-        assertEquals("1.6.5", Logger.class.getPackage().getImplementationVersion());
+        assertEquals("1.6.10", Logger.class.getPackage().getImplementationVersion());
     }
 }
