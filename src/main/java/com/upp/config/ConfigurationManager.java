@@ -1,5 +1,6 @@
 package com.upp.config;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -133,6 +134,7 @@ public class ConfigurationManager {
     /**
      * Configuration data class.
      */
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public static class AntiIdleConfig {
         @JsonProperty("activity")
         private ActivitySettings activity = new ActivitySettings();
@@ -142,9 +144,6 @@ public class ConfigurationManager {
         
         @JsonProperty("system")
         private SystemSettings system = new SystemSettings();
-        
-        @JsonProperty("logging")
-        private LoggingSettings logging = new LoggingSettings();
         
         /**
          * Constructs a new AntiIdleConfig with default settings.
@@ -206,30 +205,26 @@ public class ConfigurationManager {
         public void setSystem(SystemSettings system) {
             this.system = system;
         }
-        
-        /**
-         * Gets the logging settings.
-         * 
-         * @return the logging settings
-         */
-        public LoggingSettings getLogging() {
-            return logging;
-        }
-        
-        /**
-         * Sets the logging settings.
-         * 
-         * @param logging the logging settings to set
-         */
-        public void setLogging(LoggingSettings logging) {
-            this.logging = logging;
-        }
     }
     
     /**
      * Activity simulation settings.
      */
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public static class ActivitySettings {
+        /** Smallest allowed interval between activity simulations, in seconds. */
+        public static final int MIN_INTERVAL_SECONDS = 5;
+        /** Largest allowed interval between activity simulations, in seconds. */
+        public static final int MAX_INTERVAL_SECONDS = 300;
+        /** Smallest allowed mouse movement distance, in pixels. */
+        public static final int MIN_MOUSE_DISTANCE = 1;
+        /** Largest allowed mouse movement distance, in pixels. */
+        public static final int MAX_MOUSE_DISTANCE = 50;
+        /** Smallest allowed key press duration, in milliseconds. */
+        public static final int MIN_KEY_DURATION_MS = 10;
+        /** Largest allowed key press duration, in milliseconds. */
+        public static final int MAX_KEY_DURATION_MS = 1000;
+
         @JsonProperty("interval_seconds")
         private int intervalSeconds = 30;
         
@@ -270,7 +265,7 @@ public class ConfigurationManager {
          * @param intervalSeconds the interval in seconds
          */
         public void setIntervalSeconds(int intervalSeconds) {
-            this.intervalSeconds = intervalSeconds;
+            this.intervalSeconds = clamp(intervalSeconds, MIN_INTERVAL_SECONDS, MAX_INTERVAL_SECONDS);
         }
         
         /**
@@ -306,7 +301,7 @@ public class ConfigurationManager {
          * @param mouseMovementDistance the distance in pixels
          */
         public void setMouseMovementDistance(int mouseMovementDistance) {
-            this.mouseMovementDistance = mouseMovementDistance;
+            this.mouseMovementDistance = clamp(mouseMovementDistance, MIN_MOUSE_DISTANCE, MAX_MOUSE_DISTANCE);
         }
         
         /**
@@ -360,14 +355,22 @@ public class ConfigurationManager {
          * @param keyPressDurationMs the duration in milliseconds
          */
         public void setKeyPressDurationMs(int keyPressDurationMs) {
-            this.keyPressDurationMs = keyPressDurationMs;
+            this.keyPressDurationMs = clamp(keyPressDurationMs, MIN_KEY_DURATION_MS, MAX_KEY_DURATION_MS);
+        }
+        
+        private static int clamp(int value, int min, int max) {
+            return Math.max(min, Math.min(max, value));
         }
     }
     
     /**
      * GUI settings.
      */
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public static class GuiSettings {
+        /** Marker value meaning "no saved window position, center on screen". */
+        public static final int POSITION_UNSET = -1;
+
         @JsonProperty("start_minimized")
         private boolean startMinimized = false;
         
@@ -381,10 +384,10 @@ public class ConfigurationManager {
         private boolean darkMode = false;
         
         @JsonProperty("window_position_x")
-        private int windowPositionX = -1;
+        private int windowPositionX = POSITION_UNSET;
         
         @JsonProperty("window_position_y")
-        private int windowPositionY = -1;
+        private int windowPositionY = POSITION_UNSET;
         
         @JsonProperty("language")
         private String language = "en";
@@ -547,15 +550,10 @@ public class ConfigurationManager {
     /**
      * System settings.
      */
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public static class SystemSettings {
         @JsonProperty("auto_start")
         private boolean autoStart = false;
-        
-        @JsonProperty("start_on_boot")
-        private boolean startOnBoot = false;
-        
-        @JsonProperty("check_for_updates")
-        private boolean checkForUpdates = true;
         
         /**
          * Constructs a new SystemSettings with default values.
@@ -580,138 +578,6 @@ public class ConfigurationManager {
          */
         public void setAutoStart(boolean autoStart) {
             this.autoStart = autoStart;
-        }
-        
-        /**
-         * Checks if start on boot is enabled.
-         * 
-         * @return true if start on boot is enabled, false otherwise
-         */
-        public boolean isStartOnBoot() {
-            return startOnBoot;
-        }
-        
-        /**
-         * Sets whether start on boot is enabled.
-         * 
-         * @param startOnBoot true to enable start on boot, false otherwise
-         */
-        public void setStartOnBoot(boolean startOnBoot) {
-            this.startOnBoot = startOnBoot;
-        }
-        
-        /**
-         * Checks if update checking is enabled.
-         * 
-         * @return true if update checking is enabled, false otherwise
-         */
-        public boolean isCheckForUpdates() {
-            return checkForUpdates;
-        }
-        
-        /**
-         * Sets whether update checking is enabled.
-         * 
-         * @param checkForUpdates true to enable update checking, false otherwise
-         */
-        public void setCheckForUpdates(boolean checkForUpdates) {
-            this.checkForUpdates = checkForUpdates;
-        }
-    }
-    
-    /**
-     * Logging settings.
-     */
-    public static class LoggingSettings {
-        @JsonProperty("log_level")
-        private String logLevel = "INFO";
-        
-        @JsonProperty("log_to_file")
-        private boolean logToFile = true;
-        
-        @JsonProperty("max_log_file_size_mb")
-        private int maxLogFileSizeMb = 10;
-        
-        @JsonProperty("keep_log_files")
-        private int keepLogFiles = 5;
-        
-        /**
-         * Constructs a new LoggingSettings with default values.
-         */
-        public LoggingSettings() {
-            // Default constructor with default field initialization
-        }
-        
-        /**
-         * Gets the log level.
-         * 
-         * @return the log level
-         */
-        public String getLogLevel() {
-            return logLevel;
-        }
-        
-        /**
-         * Sets the log level.
-         * 
-         * @param logLevel the log level
-         */
-        public void setLogLevel(String logLevel) {
-            this.logLevel = logLevel;
-        }
-        
-        /**
-         * Checks if logging to file is enabled.
-         * 
-         * @return true if logging to file is enabled, false otherwise
-         */
-        public boolean isLogToFile() {
-            return logToFile;
-        }
-        
-        /**
-         * Sets whether logging to file is enabled.
-         * 
-         * @param logToFile true to enable logging to file, false otherwise
-         */
-        public void setLogToFile(boolean logToFile) {
-            this.logToFile = logToFile;
-        }
-        
-        /**
-         * Gets the maximum log file size in megabytes.
-         * 
-         * @return the maximum log file size in megabytes
-         */
-        public int getMaxLogFileSizeMb() {
-            return maxLogFileSizeMb;
-        }
-        
-        /**
-         * Sets the maximum log file size in megabytes.
-         * 
-         * @param maxLogFileSizeMb the maximum log file size in megabytes
-         */
-        public void setMaxLogFileSizeMb(int maxLogFileSizeMb) {
-            this.maxLogFileSizeMb = maxLogFileSizeMb;
-        }
-        
-        /**
-         * Gets the number of log files to keep.
-         * 
-         * @return the number of log files to keep
-         */
-        public int getKeepLogFiles() {
-            return keepLogFiles;
-        }
-        
-        /**
-         * Sets the number of log files to keep.
-         * 
-         * @param keepLogFiles the number of log files to keep
-         */
-        public void setKeepLogFiles(int keepLogFiles) {
-            this.keepLogFiles = keepLogFiles;
         }
     }
 }

@@ -7,7 +7,9 @@ import com.upp.config.ConfigurationManager;
 import com.upp.core.ActivitySimulator;
 import com.upp.exception.AntiIdleException;
 import com.upp.i18n.I18nManager;
+import com.upp.ui.AppIcon;
 import com.upp.ui.SettingsDialog;
+import com.upp.ui.TrayController;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,13 +29,19 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Frame;
+import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.Image;
 import java.awt.Insets;
 import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.Taskbar;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.Locale;
 
 /**
  * Main GUI application for AntiIdle.
@@ -41,6 +49,10 @@ import java.awt.event.WindowEvent;
 @SuppressWarnings("checkstyle:ClassDataAbstractionCoupling")
 public class AntiIdleGUI {
     private static final Logger LOGGER = LoggerFactory.getLogger(AntiIdleGUI.class);
+    private static final int WINDOW_WIDTH = 650;
+    private static final int WINDOW_HEIGHT = 320;
+    private static final int MIN_VISIBLE_WIDTH = 100;
+    private static final int MIN_VISIBLE_HEIGHT = 50;
     
     private ConfigurationManager configManager;
     private ActivitySimulator activitySimulator;
@@ -50,6 +62,8 @@ public class AntiIdleGUI {
     private JButton stopButton;
     private JButton settingsButton;
     private JLabel statusLabel;
+    private TrayController tray;
+    private Image appIcon;
 
     private boolean initialized = false;
     
@@ -78,7 +92,9 @@ public class AntiIdleGUI {
             LOGGER.info("Activity simulator initialized");
             
             setupGUI();
-            setupEventHandlers();
+            if (configManager.getConfig().getSystem().isAutoStart()) {
+                startIdlePrevention();
+            }
             return true;
         } catch (Exception e) {
             LOGGER.error("Failed to initialize AntiIdle application", e);
@@ -113,43 +129,75 @@ public class AntiIdleGUI {
      * @param args command line arguments (not used)
      */
     public static void main(String[] args) {
-        // Set system properties for better macOS integration
+        // Set system properties for better macOS integration (must happen before AWT starts)
         System.setProperty("java.awt.headless", "false");
         System.setProperty("apple.awt.UIElement", "false");
+        System.setProperty("apple.awt.application.name", "AntiIdle");
         
-        AntiIdleGUI app = new AntiIdleGUI();
-        if (!app.isInitialized()) {
-            LOGGER.error("Failed to initialize application, exiting");
-            Runtime.getRuntime().exit(1);
-        }
+        // Swing components must be created and used on the event dispatch thread
+        SwingUtilities.invokeLater(() -> {
+            AntiIdleGUI app = new AntiIdleGUI();
+            if (!app.isInitialized()) {
+                LOGGER.error("Failed to initialize application, exiting");
+                Runtime.getRuntime().exit(1);
+            }
+        });
     }
 
     private void setupGUI() {
         try {
             // Set FlatLaf Look and Feel based on configuration
-            setupLookAndFeel();
+            applyLookAndFeel();
         } catch (Exception e) {
             LOGGER.warn("Could not set FlatLaf look and feel", e);
         }
         
-        frame = new JFrame(i18n.getMessage("app.title"));
+        appIcon = AppIcon.load().orElse(null);
+        
+        frame = new JFrame();
         frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-        frame.setSize(650, 320);
+        frame.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
         frame.setLocationRelativeTo(null);
         frame.setResizable(true);
         frame.setMinimumSize(new Dimension(600, 280));
         frame.setLayout(new BorderLayout());
+        if (appIcon != null) {
+            frame.setIconImage(appIcon);
+            setTaskbarIcon(appIcon);
+        }
         
-        // Create menu bar
-        setupMenuBar();
-        
-        // Handle window closing
+        // Handle window closing and minimizing
         frame.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
                 shutdown();
             }
+
+            @Override
+            public void windowIconified(WindowEvent e) {
+                if (canHideInTray()) {
+                    frame.setVisible(false);
+                }
+            }
         });
+
+        buildContent();
+        restoreWindowPosition();
+        installTray();
+        showInitially();
+        LOGGER.info("GUI setup completed successfully");
+    }
+    
+    /**
+     * Builds (or rebuilds) all localized window content. Called on startup and
+     * whenever the language, theme or settings change so no restart is needed.
+     */
+    private void buildContent() {
+        frame.setTitle(i18n.getMessage("app.title"));
+        frame.getContentPane().removeAll();
+        
+        // Create menu bar
+        setupMenuBar();
 
         // Create main panel
         JPanel mainPanel = new JPanel(new GridBagLayout());
@@ -184,7 +232,6 @@ public class AntiIdleGUI {
 
         stopButton = createStyledButton(i18n.getMessage("button.stop"), new Color(244, 67, 54));
         stopButton.setToolTipText(i18n.getMessage("tooltip.stop"));
-        stopButton.setEnabled(false);
         stopButton.addActionListener(e -> stopIdlePrevention());
         
         settingsButton = createStyledButton(i18n.getMessage("button.settings"), new Color(63, 81, 181));
@@ -210,12 +257,98 @@ public class AntiIdleGUI {
         footerLabel.setFont(new Font(Font.SANS_SERIF, Font.ITALIC, 10));
         footerLabel.setBorder(BorderFactory.createEmptyBorder(5, 0, 5, 0));
         frame.add(footerLabel, BorderLayout.SOUTH);
-
-        LOGGER.info("GUI setup completed successfully");
+        
+        refreshRunningState();
+        frame.revalidate();
+        frame.repaint();
+    }
+    
+    private void refreshRunningState() {
+        boolean running = activitySimulator.isRunning();
+        statusLabel.setText(i18n.getMessage(running ? "status.running" : "status.stopped"));
+        startButton.setEnabled(!running);
+        stopButton.setEnabled(running);
+    }
+    
+    private void showInitially() {
+        boolean startMinimized = configManager.getConfig().getGui().isStartMinimized();
+        if (startMinimized && canHideInTray()) {
+            // Stay hidden in the tray. Realize the window without showing it so
+            // the JVM keeps running and the window can be restored later.
+            frame.pack();
+            frame.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+            LOGGER.info("Started minimized to system tray");
+            return;
+        }
+        if (startMinimized) {
+            frame.setExtendedState(Frame.ICONIFIED);
+        }
         frame.setVisible(true);
     }
     
-    private void setupLookAndFeel() {
+    /**
+     * Checks whether the window may be hidden because a tray icon can bring it back.
+     * On Linux the tray is skipped: many desktops (e.g. GNOME) report tray support but
+     * do not show the icon, which would leave a hidden window with no way to restore it.
+     */
+    private boolean canHideInTray() {
+        return tray != null && tray.isInstalled() && isHidingInTraySafe(System.getProperty("os.name", ""));
+    }
+    
+    /**
+     * Checks whether hiding the window in the tray is reliable on the given operating system.
+     *
+     * @param osName the value of the {@code os.name} system property
+     * @return false on Linux, true elsewhere
+     */
+    static boolean isHidingInTraySafe(String osName) {
+        return !osName.toLowerCase(Locale.ROOT).contains("linux");
+    }
+    
+    private void installTray() {
+        if (tray != null) {
+            tray.remove();
+            tray = null;
+        }
+        if (appIcon == null || !configManager.getConfig().getGui().isMinimizeToTray()
+                || !TrayController.isSupported()) {
+            return;
+        }
+        TrayController controller = new TrayController(i18n, appIcon,
+            this::showWindow, this::startIdlePrevention, this::stopIdlePrevention, this::shutdown);
+        if (controller.install()) {
+            tray = controller;
+        }
+    }
+    
+    private void showWindow() {
+        frame.setExtendedState(frame.getExtendedState() & ~Frame.ICONIFIED);
+        if (!frame.isVisible()) {
+            frame.setVisible(true);
+        }
+        frame.toFront();
+        frame.requestFocus();
+    }
+    
+    private void notifyTray(String messageKey) {
+        if (tray != null && tray.isInstalled()
+                && configManager.getConfig().getGui().isShowNotifications()) {
+            tray.notifyInfo(i18n.getMessage("tray.tooltip"), i18n.getMessage(messageKey));
+        }
+    }
+    
+    private static void setTaskbarIcon(Image icon) {
+        try {
+            if (Taskbar.isTaskbarSupported()
+                    && Taskbar.getTaskbar().isSupported(Taskbar.Feature.ICON_IMAGE)) {
+                Taskbar.getTaskbar().setIconImage(icon);
+            }
+        } catch (UnsupportedOperationException | SecurityException e) {
+            LOGGER.debug("Could not set taskbar icon", e);
+        }
+    }
+    
+    private void applyLookAndFeel() {
         try {
             ConfigurationManager.GuiSettings gui = configManager.getConfig().getGui();
             String theme = gui.getTheme();
@@ -234,6 +367,9 @@ public class AntiIdleGUI {
                     FlatIntelliJLaf.setup();
                 }
                 LOGGER.info("FlatLaf theme applied with system detection");
+            }
+            if (frame != null) {
+                FlatLaf.updateUI();
             }
         } catch (Exception e) {
             LOGGER.warn("Failed to setup FlatLaf, using default", e);
@@ -319,27 +455,63 @@ public class AntiIdleGUI {
         return button;
     }
 
-    private void setupEventHandlers() {
-        // Restore window position if saved
+    private void restoreWindowPosition() {
         try {
-            ConfigurationManager.AntiIdleConfig config = configManager.getConfig();
-            ConfigurationManager.GuiSettings gui = config.getGui();
+            ConfigurationManager.GuiSettings gui = configManager.getConfig().getGui();
+            int x = gui.getWindowPositionX();
+            int y = gui.getWindowPositionY();
             
-            if (gui.getWindowPositionX() > 0 && gui.getWindowPositionY() > 0) {
-                frame.setLocation(gui.getWindowPositionX(), gui.getWindowPositionY());
+            if (x == ConfigurationManager.GuiSettings.POSITION_UNSET
+                    && y == ConfigurationManager.GuiSettings.POSITION_UNSET) {
+                return; // keep the window centered
+            }
+            
+            Rectangle saved = new Rectangle(x, y, frame.getWidth(), frame.getHeight());
+            if (isVisibleOnScreens(saved, screenBounds())) {
+                frame.setLocation(x, y);
+            } else {
+                LOGGER.info("Saved window position ({}, {}) is off-screen, keeping window centered", x, y);
             }
         } catch (Exception e) {
             LOGGER.warn("Could not restore window position", e);
         }
     }
+    
+    /**
+     * Checks whether enough of a window would be visible on at least one screen.
+     * Negative coordinates are valid on multi-monitor setups.
+     *
+     * @param window the window bounds to test
+     * @param screens the bounds of the available screens
+     * @return true if the window overlaps a screen by a usable amount
+     */
+    static boolean isVisibleOnScreens(Rectangle window, Rectangle... screens) {
+        for (Rectangle screen : screens) {
+            Rectangle overlap = screen.intersection(window);
+            if (overlap.width >= MIN_VISIBLE_WIDTH && overlap.height >= MIN_VISIBLE_HEIGHT) {
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    private static Rectangle[] screenBounds() {
+        GraphicsDevice[] devices = GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices();
+        Rectangle[] bounds = new Rectangle[devices.length];
+        for (int i = 0; i < devices.length; i++) {
+            bounds[i] = devices[i].getDefaultConfiguration().getBounds();
+        }
+        return bounds;
+    }
 
     private void startIdlePrevention() {
+        if (activitySimulator.isRunning()) {
+            return;
+        }
         try {
             activitySimulator.startSimulation();
-            statusLabel.setText(i18n.getMessage("status.running"));
-            
-            startButton.setEnabled(false);
-            stopButton.setEnabled(true);
+            refreshRunningState();
+            notifyTray("notify.started");
             
             LOGGER.info("Idle prevention started successfully");
         } catch (AntiIdleException.ActivitySimulationException e) {
@@ -352,12 +524,13 @@ public class AntiIdleGUI {
     }
 
     private void stopIdlePrevention() {
+        if (!activitySimulator.isRunning()) {
+            return;
+        }
         try {
             activitySimulator.stopSimulation();
-            statusLabel.setText(i18n.getMessage("status.stopped"));
-            
-            startButton.setEnabled(true);
-            stopButton.setEnabled(false);
+            refreshRunningState();
+            notifyTray("notify.stopped");
             
             LOGGER.info("Idle prevention stopped successfully");
         } catch (Exception e) {
@@ -374,27 +547,28 @@ public class AntiIdleGUI {
         dialog.setVisible(true);
         
         if (dialog.isSettingsChanged()) {
-            // Refresh UI if language or theme changed
-            JOptionPane.showMessageDialog(frame,
-                "Settings saved! Restart the application for all changes to take effect.",
-                i18n.getMessage("settings.title"),
-                JOptionPane.INFORMATION_MESSAGE);
+            // Apply language, theme and tray changes immediately
+            applySettingsChanges();
         }
     }
     
+    private void applySettingsChanges() {
+        String language = configManager.getConfig().getGui().getLanguage();
+        if (language != null) {
+            i18n.setLocale(language);
+        }
+        applyLookAndFeel();
+        buildContent();
+        installTray();
+    }
+    
     private void changeLanguage(String languageCode) {
-        i18n.setLocale(languageCode);
-        
         // Save language preference
         ConfigurationManager.AntiIdleConfig config = configManager.getConfig();
         config.getGui().setLanguage(languageCode);
         configManager.saveConfiguration(config);
         
-        // Inform user to restart
-        JOptionPane.showMessageDialog(frame,
-            "Language changed! Please restart the application for the changes to take effect.",
-            "Language",
-            JOptionPane.INFORMATION_MESSAGE);
+        applySettingsChanges();
     }
     
     private void showAbout() {
@@ -413,6 +587,10 @@ public class AntiIdleGUI {
                 activitySimulator.stopSimulation();
             }
             
+            if (tray != null) {
+                tray.remove();
+            }
+            
             // Save window position
             saveWindowPosition();
             
@@ -427,6 +605,12 @@ public class AntiIdleGUI {
     private void saveWindowPosition() {
         try {
             Point location = frame.getLocation();
+            Rectangle bounds = new Rectangle(location.x, location.y, frame.getWidth(), frame.getHeight());
+            if (!isVisibleOnScreens(bounds, screenBounds())) {
+                // e.g. a minimized window reports a far off-screen location
+                LOGGER.debug("Window is off-screen, not saving position");
+                return;
+            }
             ConfigurationManager.AntiIdleConfig config = configManager.getConfig();
             config.getGui().setWindowPositionX(location.x);
             config.getGui().setWindowPositionY(location.y);

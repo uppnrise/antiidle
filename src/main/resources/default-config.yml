@@ -22,7 +22,7 @@ gui:
   show_notifications: true
   dark_mode: false
   
-  # Window position (-1 means center on screen)
+  # Window position (-1 for both means center on screen)
   window_position_x: -1
   window_position_y: -1
   
@@ -33,14 +33,5 @@ gui:
   theme: "system"
 
 system:
-  # System integration settings
+  # Start idle prevention automatically when the application launches
   auto_start: false
-  start_on_boot: false
-  check_for_updates: true
-
-logging:
-  # Logging configuration
-  log_level: "INFO"
-  log_to_file: true
-  max_log_file_size_mb: 10
-  keep_log_files: 5

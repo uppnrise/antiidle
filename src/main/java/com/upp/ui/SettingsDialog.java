@@ -62,6 +62,12 @@ public class SettingsDialog extends JDialog {
     private JCheckBox minimizeToTrayCheck;
     /** Checkbox for show notifications. */
     private JCheckBox showNotificationsCheck;
+    /** Checkbox for starting minimized. */
+    private JCheckBox startMinimizedCheck;
+    
+    // System settings
+    /** Checkbox for starting idle prevention on launch. */
+    private JCheckBox autoStartCheck;
     
     /**
      * Constructs a new settings dialog.
@@ -133,7 +139,10 @@ public class SettingsDialog extends JDialog {
         gbc.gridx = 0; gbc.gridy = row;
         panel.add(new JLabel(i18n.getMessage("activity.interval")), gbc);
         gbc.gridx = 1;
-        intervalSpinner = new JSpinner(new SpinnerNumberModel(30, 5, 300, 5));
+        intervalSpinner = new JSpinner(new SpinnerNumberModel(
+            ConfigurationManager.ActivitySettings.MIN_INTERVAL_SECONDS * 6,
+            ConfigurationManager.ActivitySettings.MIN_INTERVAL_SECONDS,
+            ConfigurationManager.ActivitySettings.MAX_INTERVAL_SECONDS, 5));
         intervalSpinner.setToolTipText(i18n.getMessage("tooltip.interval"));
         panel.add(intervalSpinner, gbc);
         gbc.gridx = 2;
@@ -156,10 +165,13 @@ public class SettingsDialog extends JDialog {
         gbc.gridx = 0; gbc.gridy = row;
         panel.add(new JLabel(i18n.getMessage("activity.distance")), gbc);
         gbc.gridx = 1;
-        mouseDistanceSpinner = new JSpinner(new SpinnerNumberModel(1, 1, 50, 1));
+        mouseDistanceSpinner = new JSpinner(new SpinnerNumberModel(
+            ConfigurationManager.ActivitySettings.MIN_MOUSE_DISTANCE,
+            ConfigurationManager.ActivitySettings.MIN_MOUSE_DISTANCE,
+            ConfigurationManager.ActivitySettings.MAX_MOUSE_DISTANCE, 1));
         panel.add(mouseDistanceSpinner, gbc);
         gbc.gridx = 2;
-        panel.add(new JLabel("pixels"), gbc);
+        panel.add(new JLabel(i18n.getMessage("activity.pixels")), gbc);
         
         row++;
         
@@ -188,7 +200,10 @@ public class SettingsDialog extends JDialog {
         gbc.gridx = 0; gbc.gridy = row;
         panel.add(new JLabel(i18n.getMessage("activity.duration")), gbc);
         gbc.gridx = 1;
-        keyDurationSpinner = new JSpinner(new SpinnerNumberModel(100, 10, 1000, 10));
+        keyDurationSpinner = new JSpinner(new SpinnerNumberModel(
+            ConfigurationManager.ActivitySettings.MIN_KEY_DURATION_MS * 10,
+            ConfigurationManager.ActivitySettings.MIN_KEY_DURATION_MS,
+            ConfigurationManager.ActivitySettings.MAX_KEY_DURATION_MS, 10));
         panel.add(keyDurationSpinner, gbc);
         gbc.gridx = 2;
         panel.add(new JLabel(i18n.getMessage("activity.milliseconds")), gbc);
@@ -247,6 +262,14 @@ public class SettingsDialog extends JDialog {
         
         row++;
         
+        // Start minimized
+        gbc.gridx = 0; gbc.gridy = row; gbc.gridwidth = 2;
+        startMinimizedCheck = new JCheckBox(i18n.getMessage("gui.start.minimized"));
+        panel.add(startMinimizedCheck, gbc);
+        gbc.gridwidth = 1;
+        
+        row++;
+        
         // Show notifications
         gbc.gridx = 0; gbc.gridy = row; gbc.gridwidth = 2;
         showNotificationsCheck = new JCheckBox(i18n.getMessage("gui.show.notifications"));
@@ -262,18 +285,9 @@ public class SettingsDialog extends JDialog {
         gbc.insets = new Insets(5, 5, 5, 5);
         gbc.anchor = GridBagConstraints.WEST;
         
-        int row = 0;
-        
-        gbc.gridx = 0; gbc.gridy = row; gbc.gridwidth = 2;
-        panel.add(new JCheckBox(i18n.getMessage("system.auto.start")), gbc);
-        
-        row++;
-        gbc.gridy = row;
-        panel.add(new JCheckBox(i18n.getMessage("system.start.boot")), gbc);
-        
-        row++;
-        gbc.gridy = row;
-        panel.add(new JCheckBox(i18n.getMessage("system.check.updates")), gbc);
+        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
+        autoStartCheck = new JCheckBox(i18n.getMessage("system.auto.start"));
+        panel.add(autoStartCheck, gbc);
         
         return panel;
     }
@@ -303,6 +317,9 @@ public class SettingsDialog extends JDialog {
         darkModeCheck.setSelected(gui.isDarkMode());
         minimizeToTrayCheck.setSelected(gui.isMinimizeToTray());
         showNotificationsCheck.setSelected(gui.isShowNotifications());
+        startMinimizedCheck.setSelected(gui.isStartMinimized());
+        
+        autoStartCheck.setSelected(config.getSystem().isAutoStart());
     }
     
     private void saveSettings() {
@@ -329,12 +346,15 @@ public class SettingsDialog extends JDialog {
         gui.setDarkMode(darkModeCheck.isSelected());
         gui.setMinimizeToTray(minimizeToTrayCheck.isSelected());
         gui.setShowNotifications(showNotificationsCheck.isSelected());
+        gui.setStartMinimized(startMinimizedCheck.isSelected());
+        
+        config.getSystem().setAutoStart(autoStartCheck.isSelected());
         
         configManager.saveConfiguration(config);
         settingsChanged = true;
         
         JOptionPane.showMessageDialog(this,
-            "Settings saved successfully!",
+            i18n.getMessage("dialog.settings.saved"),
             i18n.getMessage("settings.title"),
             JOptionPane.INFORMATION_MESSAGE);
     }

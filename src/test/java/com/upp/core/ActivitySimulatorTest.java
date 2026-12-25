@@ -127,13 +127,15 @@ class ActivitySimulatorTest {
         ActivitySimulator.ActivityStats stats = activitySimulator.getStats();
         assertNotNull(stats);
         assertFalse(stats.isRunning());
-        assertTrue(stats.getStartTime() > 0);
+        assertEquals(0L, stats.getStartTime());
 
         activitySimulator.startSimulation();
         stats = activitySimulator.getStats();
         assertTrue(stats.isRunning());
+        assertTrue(stats.getStartTime() > 0);
 
         activitySimulator.stopSimulation();
+        assertEquals(0L, activitySimulator.getStats().getStartTime());
     }
 
     @Test

@@ -18,7 +18,8 @@
         </encoder>
     </appender>
     
-    <logger name="com.upp" level="DEBUG" additivity="false">
+    <!-- Override with -DANTIIDLE_LOG_LEVEL=DEBUG or the ANTIIDLE_LOG_LEVEL environment variable -->
+    <logger name="com.upp" level="${ANTIIDLE_LOG_LEVEL:-INFO}" additivity="false">
         <appender-ref ref="CONSOLE"/>
         <appender-ref ref="FILE"/>
     </logger>

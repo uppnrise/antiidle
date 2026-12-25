@@ -24,6 +24,7 @@ public class ActivitySimulator {
     private final ConfigurationManager configManager;
     private final AtomicBoolean running = new AtomicBoolean(false);
     private Thread simulationThread;
+    private volatile long startedAtMillis;
     
     /**
      * Creates a new ActivitySimulator with the given configuration manager.
@@ -55,6 +56,7 @@ public class ActivitySimulator {
         }
         
         running.set(true);
+        startedAtMillis = System.currentTimeMillis();
         simulationThread = new Thread(this::runSimulation, "ActivitySimulator");
         simulationThread.setDaemon(true);
         simulationThread.start();
@@ -72,6 +74,7 @@ public class ActivitySimulator {
         }
         
         running.set(false);
+        startedAtMillis = 0L;
         
         if (simulationThread != null) {
             simulationThread.interrupt();
@@ -214,8 +217,7 @@ public class ActivitySimulator {
      * @return activity statistics containing current state
      */
     public ActivityStats getStats() {
-        // This could be expanded to track more detailed statistics
-        return new ActivityStats(running.get());
+        return new ActivityStats(running.get(), startedAtMillis);
     }
     
     /**
@@ -229,10 +231,12 @@ public class ActivitySimulator {
          * Constructs activity statistics.
          * 
          * @param running whether the simulation is currently running
+         * @param startTime when the current simulation run started in epoch milliseconds,
+         *                  or 0 if the simulation is not running
          */
-        public ActivityStats(boolean running) {
+        public ActivityStats(boolean running, long startTime) {
             this.running = running;
-            this.startTime = System.currentTimeMillis();
+            this.startTime = startTime;
         }
         
         /**
@@ -245,9 +249,9 @@ public class ActivitySimulator {
         }
         
         /**
-         * Gets the start time of the statistics collection.
+         * Gets the time the current simulation run was started.
          * 
-         * @return the start time in milliseconds
+         * @return the start time in epoch milliseconds, or 0 if the simulation is not running
          */
         public long getStartTime() {
             return startTime;
