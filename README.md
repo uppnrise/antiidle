@@ -3,7 +3,7 @@
 [![Java](https://img.shields.io/badge/Java-21+-orange.svg)](https://www.oracle.com/java/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.md)
 [![Build](https://img.shields.io/badge/Build-Gradle-green.svg)](https://gradle.org/)
-[![Version](https://img.shields.io/badge/Version-2.3.0-blue.svg)](https://github.com/uppnrise/antiidle/releases)
+[![Version](https://img.shields.io/badge/Version-2.3.1-blue.svg)](https://github.com/uppnrise/antiidle/releases)
 
 The **AntiIdle** project is a modern, lightweight Java application that simulates user activity to prevent system idle sleep. It features an elegant graphical user interface (GUI) with modern FlatLaf theming, comprehensive internationalization support (English & German), and intuitive controls for managing the idle prevention service.
 
@@ -41,7 +41,7 @@ The **AntiIdle** project is a modern, lightweight Java application that simulate
 
 ### Method 0: Native Installer (no Java required)
 
-Download the installer for your OS from the [Releases](https://github.com/uppnrise/antiidle/releases) page: `.exe` (Windows), `.dmg` (macOS, Apple Silicon only) or `.deb` (Debian/Ubuntu). The installer bundles its own Java runtime. The macOS build is unsigned, so Gatekeeper will ask you to confirm the first launch (right-click → Open).
+Download the installer for your OS from the [Releases](https://github.com/uppnrise/antiidle/releases) page: `.exe` (Windows), `.dmg` (macOS, Apple Silicon only) or `.deb` (Debian/Ubuntu). The installer bundles its own Java runtime. The installers are not code-signed, so Windows SmartScreen may show "Windows protected your PC" on first launch (click **More info** → **Run anyway**) and macOS Gatekeeper asks you to confirm the first launch (right-click → Open). The source is public and the installers are built by the [GitHub Actions workflow](.github/workflows/installers.yml) in this repository.
 
 To build an installer yourself (must be run on the target OS; the Windows `.exe` needs the [WiX Toolset](https://wixtoolset.org/) installed):
 
@@ -67,10 +67,10 @@ The result is written to `build/jpackage/installer/`. The installer icons live i
 
 3. **Run the application:**
    ```bash
-   java -jar build/libs/antiidle-2.3.0-all.jar
+   java -jar build/libs/antiidle-2.3.1-all.jar
    ```
    
-   **Note**: Use the `-all.jar` file which includes all dependencies. The regular `antiidle-2.3.0.jar` file does not include dependencies and will fail with `NoClassDefFoundError`.
+   **Note**: Use the `-all.jar` file which includes all dependencies. The regular `antiidle-2.3.1.jar` file does not include dependencies and will fail with `NoClassDefFoundError`.
 
 ### Method 2: Using Application Scripts
 
@@ -243,7 +243,7 @@ To add support for a new language:
 Example:
 ```properties
 # messages_fr.properties
-app.title=AntiIdle v2.3.0
+app.title=AntiIdle v2.3.1
 button.start=▶ Démarrer
 button.stop=⏹ Arrêter
 status.running=▶ Prévention d'inactivité en cours
@@ -274,20 +274,7 @@ You may need to grant accessibility permissions:
 ### Linux
 Ensure your user has access to input devices (usually automatic).
 
-## 🔏 Code Signing Policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
-- **Scope:** The Windows installer (`AntiIdle-<version>.exe`) attached to each [GitHub release](https://github.com/uppnrise/antiidle/releases) will be signed. Third-party libraries bundled in the installer are not re-signed.
-- **Status:** The application to the SignPath Foundation program is pending. Releases stay unsigned until it is approved, and this note is removed once signing is active. Until then, Windows SmartScreen may warn on first launch and the macOS build asks for a manual confirmation (right-click → Open).
-- **Build:** Installers are built from the public source in this repository by GitHub Actions ([`installers.yml`](.github/workflows/installers.yml)); only artifacts produced by that workflow will be submitted for signing.
-- **Team roles:** Author, reviewer and approver: Burhanettin Nacar ([@uppnrise](https://github.com/uppnrise)). Every signing request is approved manually, and changes from other contributors are reviewed before they are merged.
-- **Security:** All members of the signing team use multi-factor authentication for GitHub and SignPath.
-- **Verify a download:** Right-click the `.exe` → *Properties* → *Digital Signatures* once signing is active.
-
 ## 🔐 Privacy
-
-This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
 AntiIdle makes no network connections and collects no data. Settings and logs are stored only on your computer in `~/.antiidle/`. Uninstalling the application (or deleting that folder) removes them.
 
@@ -323,8 +310,8 @@ Contributions are welcome! Please feel free to submit a Pull Request. For major 
 - Verify the language properties files exist in resources
 
 **NoClassDefFoundError when running JAR:**
-- Use the fat JAR with all dependencies: `java -jar build/libs/antiidle-2.3.0-all.jar`
-- The regular `antiidle-2.3.0.jar` file does not include dependencies
+- Use the fat JAR with all dependencies: `java -jar build/libs/antiidle-2.3.1-all.jar`
+- The regular `antiidle-2.3.1.jar` file does not include dependencies
 - Ensure you have Java 21 or higher installed: `java -version`
 
 **Mouse movements not working:**
@@ -357,17 +344,9 @@ This application is intended for legitimate use cases such as:
 
 Please use responsibly and in accordance with your organization's policies.
 
-## 📦 What's New in v2.3.0
+## 📦 What's New in v2.3.1
 
-### Highlights
-- 🖥️ **System tray**: minimize to the tray, start minimized, tray menu and notifications (Windows/macOS)
-- ⚡ **Instant settings**: language, theme and tray changes apply immediately, no restart needed
-- 🎨 **App icon** for the window, taskbar/Dock, tray and the native installers
-- 🛡️ **More robust configuration**: out-of-range values are clamped, multi-monitor window positions work, settings that were never implemented were removed
-- ⬆️ **Tooling refresh**: Gradle 9.9, Logback 1.6.10, FlatLaf 3.8, pinned GitHub Actions
-
-### Compatibility
-- With the default `minimize_to_tray: true`, minimizing now hides the window in the system tray on Windows and macOS; restore it from the tray icon or disable the option in the settings
-- Existing configuration files keep working
+- 📝 Documentation: the first-launch warnings of the unsigned installers (Windows SmartScreen, macOS Gatekeeper) are now explained
+- Everything from v2.3.0 (system tray, instant settings, app icon) is included, see the [v2.3.0 release notes](docs/release-notes/v2.3.0.md)
 
 For complete changelog, see [CHANGELOG.md](CHANGELOG.md)

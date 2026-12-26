@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-26
+
+### Removed
+- README "Code Signing Policy" section and the mentions of a pending SignPath Foundation application: the application was not accepted. Installers remain unsigned.
+
+### Changed
+- README documents the first-launch warnings of the unsigned installers (Windows SmartScreen, macOS Gatekeeper)
+- Privacy section reworded without the SignPath boilerplate
+
 ## [2.3.0] - 2026-12-25
 
 ### Changed
