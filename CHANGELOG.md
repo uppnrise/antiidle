@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.2] - 2026-12-26
+
 ### Added
 - `tools/release.sh` (prepare/publish) and `docs/RELEASING.md` documenting the release process
 - Real operating system theme detection (macOS, Windows, GNOME) for the "System default" theme

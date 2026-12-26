@@ -3,7 +3,7 @@
 [![Java](https://img.shields.io/badge/Java-21+-orange.svg)](https://www.oracle.com/java/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.md)
 [![Build](https://img.shields.io/badge/Build-Gradle-green.svg)](https://gradle.org/)
-[![Version](https://img.shields.io/badge/Version-2.3.1-blue.svg)](https://github.com/uppnrise/antiidle/releases)
+[![Version](https://img.shields.io/badge/Version-2.3.2-blue.svg)](https://github.com/uppnrise/antiidle/releases)
 
 The **AntiIdle** project is a modern, lightweight Java application that simulates user activity to prevent system idle sleep. It features an elegant graphical user interface (GUI) with modern FlatLaf theming, comprehensive internationalization support (English & German), and intuitive controls for managing the idle prevention service.
 
@@ -67,10 +67,10 @@ The result is written to `build/jpackage/installer/`. The installer icons live i
 
 3. **Run the application:**
    ```bash
-   java -jar build/libs/antiidle-2.3.1-all.jar
+   java -jar build/libs/antiidle-2.3.2-all.jar
    ```
    
-   **Note**: Use the `-all.jar` file which includes all dependencies. The regular `antiidle-2.3.1.jar` file does not include dependencies and will fail with `NoClassDefFoundError`.
+   **Note**: Use the `-all.jar` file which includes all dependencies. The regular `antiidle-2.3.2.jar` file does not include dependencies and will fail with `NoClassDefFoundError`.
 
 ### Method 2: Using Application Scripts
 
@@ -122,7 +122,7 @@ The interface switches immediately, no restart needed.
 
 #### Theme Customization
 Choose your preferred theme:
-- **System Default**: Automatically matches your operating system theme
+- **System Default**: Matches your operating system theme (detected on macOS, Windows and GNOME; other desktops use the light theme)
 - **Light Mode**: Clean, bright interface using FlatLaf IntelliJ theme
 - **Dark Mode**: Easy on the eyes using FlatLaf Darcula theme
 
@@ -155,7 +155,7 @@ system:
   auto_start: false                 # Start idle prevention when the application launches
 ```
 
-Values outside the supported ranges (interval 5-300 s, mouse distance 1-50 px, key press 10-1000 ms) are clamped, and unknown keys, such as settings removed in newer versions, are ignored.
+Values outside the supported ranges (interval 5-300 s, mouse distance 1-50 px, key press 10-1000 ms) are clamped, and unknown keys, such as settings removed in newer versions, are ignored. The file is written atomically; if it cannot be parsed at startup it is kept as `antiidle-config.yml.corrupt` and the defaults are used.
 
 ### Logging
 
@@ -205,11 +205,13 @@ Run the test suite:
 ```
 
 The project includes unit tests for:
-- Thread lifecycle management
-- GUI button interactions
-- Start/stop functionality
-- Configuration persistence and loading
-- ActivitySimulator behavior
+- ActivitySimulator behavior (start/stop, mouse and keyboard simulation, statistics)
+- Configuration persistence, loading, legacy files, value clamping and corrupt-file backup
+- Internationalization (lookup, locale switching, identical keys in all languages, build version)
+- System tray fallback, application icon and operating system theme detection
+- Window position handling and dependency version guards
+
+The Swing windows (`AntiIdleGUI`, `SettingsDialog`) need a display and are not covered by the coverage gate (65% minimum for all other classes).
 
 Run with coverage report:
 ```bash
@@ -243,11 +245,13 @@ To add support for a new language:
 Example:
 ```properties
 # messages_fr.properties
-app.title=AntiIdle v2.3.1
+app.title=AntiIdle v@appVersion@
 button.start=▶ Démarrer
 button.stop=⏹ Arrêter
 status.running=▶ Prévention d'inactivité en cours
 ```
+
+The `@appVersion@` token is replaced with the version from `build.gradle` at build time; keep it in `app.title` and `dialog.about.message`. A test checks that all languages define the same keys.
 
 ### Translation Keys
 
@@ -310,8 +314,8 @@ Contributions are welcome! Please feel free to submit a Pull Request. For major 
 - Verify the language properties files exist in resources
 
 **NoClassDefFoundError when running JAR:**
-- Use the fat JAR with all dependencies: `java -jar build/libs/antiidle-2.3.1-all.jar`
-- The regular `antiidle-2.3.1.jar` file does not include dependencies
+- Use the fat JAR with all dependencies: `java -jar build/libs/antiidle-2.3.2-all.jar`
+- The regular `antiidle-2.3.2.jar` file does not include dependencies
 - Ensure you have Java 21 or higher installed: `java -version`
 
 **Mouse movements not working:**
@@ -344,9 +348,14 @@ This application is intended for legitimate use cases such as:
 
 Please use responsibly and in accordance with your organization's policies.
 
-## 📦 What's New in v2.3.1
+## 📦 What's New in v2.3.2
 
-- 📝 Documentation: the first-launch warnings of the unsigned installers (Windows SmartScreen, macOS Gatekeeper) are now explained
-- Everything from v2.3.0 (system tray, instant settings, app icon) is included, see the [v2.3.0 release notes](docs/release-notes/v2.3.0.md)
+### Highlights
+- 🎨 **System theme detection**: "System Default" now follows the operating system's light/dark setting (macOS, Windows, GNOME); it previously always picked the light theme
+- 🛡️ **Safer configuration**: the config file is written atomically, and a file that cannot be parsed is kept as `antiidle-config.yml.corrupt` instead of being overwritten by the defaults
+- 🚢 **Release tooling**: `tools/release.sh` and [docs/RELEASING.md](docs/RELEASING.md) describe and automate the release process
+
+### Compatibility
+- No breaking changes; existing configuration files keep working
 
 For complete changelog, see [CHANGELOG.md](CHANGELOG.md)
