@@ -9,6 +9,7 @@ import java.util.TreeSet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Guards that all translations define the same keys.
@@ -23,5 +24,18 @@ class MessageBundleConsistencyTest {
 
         assertFalse(english.isEmpty());
         assertEquals(english, german);
+    }
+
+    @Test
+    void versionInTranslationsComesFromTheBuild() {
+        String version = System.getProperty("app.version");
+        assertFalse(version == null || version.isEmpty(), "app.version is set by the Gradle test task");
+
+        for (Locale locale : new Locale[] {Locale.ENGLISH, Locale.GERMAN}) {
+            ResourceBundle bundle = ResourceBundle.getBundle(BASE_NAME, locale);
+            assertFalse(bundle.getString("app.title").contains("@"), "unreplaced token in app.title");
+            assertEquals("AntiIdle v" + version, bundle.getString("app.title"));
+            assertTrue(bundle.getString("dialog.about.message").startsWith("AntiIdle v" + version + "\n"));
+        }
     }
 }

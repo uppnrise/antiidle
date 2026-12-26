@@ -186,4 +186,29 @@ class ConfigurationManagerTest {
         assertEquals(7, loaded.getActivity().getMouseMovementDistance());
         assertEquals(250, loaded.getActivity().getKeyPressDurationMs());
     }
+
+    @Test
+    void testUnreadableConfigurationIsBackedUpBeforeDefaultsAreWritten() throws IOException {
+        Path dir = tempDir.resolve(".antiidle");
+        Path configFile = dir.resolve("antiidle-config.yml");
+        String broken = "activity: [this is: not valid\n  yaml: {";
+        Files.writeString(configFile, broken);
+
+        ConfigurationManager.AntiIdleConfig loaded = new ConfigurationManager().getConfig();
+
+        assertEquals(30, loaded.getActivity().getIntervalSeconds());
+        assertEquals(broken, Files.readString(dir.resolve("antiidle-config.yml.corrupt")));
+        assertTrue(Files.exists(configFile));
+    }
+
+    @Test
+    void testSaveLeavesNoTemporaryFileBehind() {
+        ConfigurationManager.AntiIdleConfig config = configManager.getConfig();
+        config.getActivity().setIntervalSeconds(90);
+        configManager.updateConfig(config);
+
+        Path dir = tempDir.resolve(".antiidle");
+        assertFalse(Files.exists(dir.resolve("antiidle-config.yml.tmp")));
+        assertEquals(90, new ConfigurationManager().getConfig().getActivity().getIntervalSeconds());
+    }
 }

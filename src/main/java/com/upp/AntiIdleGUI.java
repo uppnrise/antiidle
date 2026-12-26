@@ -9,6 +9,7 @@ import com.upp.exception.AntiIdleException;
 import com.upp.i18n.I18nManager;
 import com.upp.ui.AppIcon;
 import com.upp.ui.SettingsDialog;
+import com.upp.ui.SystemTheme;
 import com.upp.ui.TrayController;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -361,7 +362,7 @@ public class AntiIdleGUI {
                 LOGGER.info("FlatLaf Light theme applied");
             } else {
                 // System default - use FlatLaf with system detection
-                if (FlatLaf.isLafDark()) {
+                if (SystemTheme.isSystemDark()) {
                     FlatDarculaLaf.setup();
                 } else {
                     FlatIntelliJLaf.setup();

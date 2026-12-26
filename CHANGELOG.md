@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `tools/release.sh` (prepare/publish) and `docs/RELEASING.md` documenting the release process
+- Real operating system theme detection (macOS, Windows, GNOME) for the "System default" theme
+
+### Changed
+- The version is defined only in `build.gradle`; the translations (title, About dialog) are filled in at build time
+- The configuration file is written atomically (temporary file, then move)
+
+### Fixed
+- "System default" theme always chose the light theme because it looked at the currently installed look and feel instead of the operating system
+- A configuration file that cannot be parsed is kept as `antiidle-config.yml.corrupt` instead of being overwritten by the defaults
+
 ## [2.3.1] - 2026-12-26
 
 ### Removed
