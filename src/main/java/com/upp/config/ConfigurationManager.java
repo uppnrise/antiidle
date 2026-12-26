@@ -9,9 +9,11 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.dataformat.yaml.YAMLMapper;
 
 import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 
 /**
  * Configuration manager for AntiIdle application.
@@ -57,7 +59,22 @@ public class ConfigurationManager {
             }
         } catch (JacksonException e) {
             LOGGER.error("Error loading configuration, using defaults", e);
+            backUpUnreadableConfiguration();
             return createDefaultConfiguration();
+        }
+    }
+    
+    /**
+     * Keeps a copy of a configuration file that could not be parsed, so that writing the
+     * defaults does not silently destroy the user's settings.
+     */
+    private void backUpUnreadableConfiguration() {
+        Path backup = configPath.resolveSibling(CONFIG_FILE_NAME + ".corrupt");
+        try {
+            Files.move(configPath, backup, StandardCopyOption.REPLACE_EXISTING);
+            LOGGER.warn("Unreadable configuration moved to {}", backup);
+        } catch (IOException e) {
+            LOGGER.warn("Could not back up unreadable configuration", e);
         }
     }
     
@@ -83,11 +100,22 @@ public class ConfigurationManager {
                 Files.createDirectories(parentDir);
             }
             
-            objectMapper.writeValue(configPath.toFile(), config);
+            // Write to a temporary file first so a crash cannot leave a half-written config
+            Path temp = configPath.resolveSibling(CONFIG_FILE_NAME + ".tmp");
+            objectMapper.writeValue(temp.toFile(), config);
+            moveIntoPlace(temp);
             this.config = config;
             LOGGER.info("Configuration saved to: {}", configPath);
         } catch (IOException | JacksonException e) {
             LOGGER.error("Error saving configuration", e);
+        }
+    }
+    
+    private void moveIntoPlace(Path temp) throws IOException {
+        try {
+            Files.move(temp, configPath, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException e) {
+            Files.move(temp, configPath, StandardCopyOption.REPLACE_EXISTING);
         }
     }
     

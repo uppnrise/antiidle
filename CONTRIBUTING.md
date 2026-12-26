@@ -113,6 +113,10 @@ Enhancement suggestions are welcome! Please provide:
 - Include inline code comments for complex logic
 - Update Javadoc for public APIs
 
+## 🚢 Releasing
+
+Maintainers: see [docs/RELEASING.md](docs/RELEASING.md) (`tools/release.sh`).
+
 ## 🎯 Areas for Contribution
 
 We welcome contributions in these areas:
